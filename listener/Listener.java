@@ -6,6 +6,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
+import org.springframework.context.ApplicationContext;
+import org.springframework.web.context.support.WebApplicationContextUtils;
+
 import jakarta.servlet.ServletContext;
 import jakarta.servlet.ServletContextEvent;
 import jakarta.servlet.ServletContextListener;
@@ -19,12 +22,16 @@ import util.Utilitaire;
 // @WebListener
 public class Listener implements ServletContextListener {
 
-    private static final String SPRING_ROOT_CONTEXT_ATTRIBUTE = "org.springframework.web.context.WebApplicationContext.ROOT";
-
     @Override
     public void contextInitialized(ServletContextEvent sce) {
 
         ServletContext context = sce.getServletContext();
+        ApplicationContext springContext = WebApplicationContextUtils.getWebApplicationContext(context);
+
+        if (springContext == null) {
+            throw new RuntimeException("Le contexte spring n'a pas pu etre recuperer");
+        }
+        context.setAttribute("springContext", springContext);
 
         String packageName = context.getInitParameter("controller-package");
 
@@ -62,13 +69,7 @@ public class Listener implements ServletContextListener {
                     map.put(urlMethod, mapping);
                 }
             }
-            Object conteneurSpring = context.getAttribute(SPRING_ROOT_CONTEXT_ATTRIBUTE);
-            if (conteneurSpring == null) {
-                throw new RuntimeException("Le conteneur spring n'a pas pu etre recuperer au demarrage"
-                        + "verifier l'ordre des listners dans le web.xml");
-            }
 
-            context.setAttribute("springContext", conteneurSpring);
             context.setAttribute("mapping", map);
             context.setAttribute("sessions", new ConcurrentHashMap<String, Session>());
 
