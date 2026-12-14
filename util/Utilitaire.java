@@ -15,6 +15,8 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -86,7 +88,9 @@ public class Utilitaire {
                 || type == Boolean.class
                 || type == char.class
                 || type == Character.class
-                || type == LocalDate.class;
+                || type == LocalDate.class
+                || type == LocalTime.class
+                || type == LocalDateTime.class;
     }
 
     public Object convertObject(Class<?> type, String valeur) {
@@ -134,6 +138,15 @@ public class Utilitaire {
         if (type == LocalDate.class) {
             return LocalDate.parse(valeur);
         }
+        if (valeur.isEmpty() && type != String.class) {
+            return null;
+        }
+
+        if (type == LocalTime.class)
+            return LocalTime.parse(valeur);
+
+        if (type == LocalDateTime.class)
+            return LocalDateTime.parse(valeur);
 
         return null;
     }
@@ -217,9 +230,10 @@ public class Utilitaire {
 
                     String valeur = valeurObjet[0];
                     Object valeurConvertie = convertObject(field.getType(), valeur);
-
-                    field.setAccessible(true);
-                    field.set(object, valeurConvertie);
+                    if (valeurConvertie != null) {
+                        field.setAccessible(true);
+                        field.set(object, valeurConvertie);
+                    }
                 }
 
             } else if (List.class.isAssignableFrom(typeChamp)) {
