@@ -15,6 +15,8 @@ import util.ModelAndView;
 import util.Session;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+
 import java.io.*;
 import java.lang.reflect.Method;
 import java.util.HashMap;
@@ -276,6 +278,7 @@ public class FrontControllerServlet extends HttpServlet {
                         pw.print(str);
                     } else {
                         ObjectMapper obMap = new ObjectMapper();
+                        obMap.registerModule(new JavaTimeModule());
                         String json = obMap.writeValueAsString(result);
                         pw.println(json);
                     }
